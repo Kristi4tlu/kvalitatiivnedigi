@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="et">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Filmisoovitused</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #17191E;
+            color: white;
+            margin: 0;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #b5b5bc;
+            margin-bottom: 30px;
+        }
+
+        /* Žanri valik */
+        .genre-selection {
+            margin-bottom: 35px;
+        }
+
+        select {
+            padding: 12px 20px;
+            font-size: 16px;
+            border-radius: 8px;
+            border: none;
+            background-color: #30323a;
+            color: white;
+            cursor: pointer;
+            width: 220px;
+        }
+
+        /* Filmide paigutus */
+        .movies {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .movie {
+            width: 200px;
+            background-color: #24262d;
+            border-radius: 12px;
+            padding: 12px;
+            box-sizing: border-box;
+        }
+
+        .movie img {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .movie h3 {
+            margin-bottom: 6px;
+        }
+
+        .movie p {
+            color: #b5b5bc;
+            font-size: 14px;
+            margin: 5px;
+        }
+
+        .rating {
+            color: #e5b75a !important;
+        }
+
+        /* Uuendamise nupp */
+        button {
+            background-color: #b88c55;
+            color: #17191e;
+            border: none;
+            padding: 13px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #d0a66d;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>FILMISOOVITUSED</h1>
+        <p class="subtitle">Leia oma järgmine lemmikfilm!</p>
+
+        <!-- Žanri valimine -->
+        <div class="genre-selection">
+            <h3>Vali filmižanr</h3>
+
+            <select id="zanr">
+                <option value="Kõik">Kõik žanrid</option>
+                <option value="Horror">Horror</option>
+                <option value="Komöödia">Komöödia</option>
+                <option value="Romantiline komöödia">Romantiline komöödia</option>
+                <option value="Draama">Draama</option>
+                <option value="Fantaasia">Fantaasia</option>
+                <option value="Ulme">Ulme</option>
+            </select>
+        </div>
+
+        <!-- Filmide kuvamise ala -->
+        <div class="movies" id="filmid">
+
+        </div>
+
+        <!-- Filmide uuendamise nupp -->
+        <button onclick="uuendaFilme()">Uuenda filme</button>
+
+    </div>
+
+    <script>
+
+        // JavaScripti kood tuleb siia
+
+    </script>
+
+</body>
+</html>
