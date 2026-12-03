@@ -102,6 +102,11 @@
         }
 
     </style>
+
+
+
+
+    
 </head>
 
 <body>
@@ -138,7 +143,212 @@
 
     <script>
 
-        // JavaScripti kood tuleb siia
+    // Google Spreadsheeti CSV-link
+const spreadsheetURL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSohMrtLtq7SAQOj2f4clbKwHFnx1Ubaa135bc8NeUl1dBBVdRtLFuX8lAO8EoYwLlP7iT3uvdHdJHc/pub?gid=0&single=true&output=csv";
+
+// Kõik filmid salvestatakse siia
+let koikFilmid = [];
+
+// Näitab, millisest filmist kuvamist jätkatakse
+let algus = 0;
+
+// Mitu filmi korraga kuvatakse
+const filmideArv = 3;
+
+
+// CSV-andmete lugemine
+function loeCSV(tekst) {
+    const read = [];
+    let rida = [];
+    let lahter = "";
+    let jutumarkides = false;
+
+    for (let i = 0; i < tekst.length; i++) {
+        let mark = tekst[i];
+
+        if (mark === '"') {
+            if (jutumarkides && tekst[i + 1] === '"') {
+                lahter += '"';
+                i++;
+            } else {
+                jutumarkides = !jutumarkides;
+            }
+        } else if (mark === ',' && !jutumarkides) {
+            rida.push(lahter);
+            lahter = "";
+        } else if ((mark === '\n' || mark === '\r') && !jutumarkides) {
+            if (mark === '\r' && tekst[i + 1] === '\n') {
+                i++;
+            }
+
+            rida.push(lahter);
+            read.push(rida);
+            rida = [];
+            lahter = "";
+        } else {
+            lahter += mark;
+        }
+    }
+
+    if (lahter !== "" || rida.length > 0) {
+        rida.push(lahter);
+        read.push(rida);
+    }
+
+    return read;
+}
+
+
+// Filmide laadimine Spreadsheetist
+async function laeFilmid() {
+    try {
+        const vastus = await fetch(spreadsheetURL);
+        const tekst = await vastus.text();
+
+        const read = loeCSV(tekst);
+
+        // Esimene rida sisaldab veergude nimetusi
+        const pealkirjad = read[0].map(
+            nimi => nimi.replace(/^\uFEFF/, "").trim()
+        );
+
+        // Muudame tabeli read objektideks
+        koikFilmid = read.slice(1)
+            .filter(rida => rida.some(lahter => lahter.trim() !== ""))
+            .map(rida => {
+                let film = {};
+
+                pealkirjad.forEach((pealkiri, i) => {
+                    film[pealkiri] = (rida[i] || "").trim();
+                });
+
+                return film;
+            });
+
+        console.log("Filmid laaditud:", koikFilmid);
+
+        // Kuvame esimesed kolm filmi
+        kuvaFilmid();
+
+    } catch (viga) {
+        console.error("Filmide laadimine ebaõnnestus:", viga);
+
+        document.getElementById("filmid").textContent =
+            "Filmide laadimine ebaõnnestus. Kontrolli Spreadsheeti linki.";
+    }
+}
+
+
+// Filmide filtreerimine žanri järgi
+function filtreeriFilmid() {
+    const zanr = document.getElementById("zanr").value;
+
+    if (zanr === "Kõik") {
+        return koikFilmid;
+    }
+
+    return koikFilmid.filter(
+        film => film["Žanr"] === zanr
+    );
+}
+
+
+// Kolme filmi kuvamine veebilehel
+function kuvaFilmid() {
+    const sobivadFilmid = filtreeriFilmid();
+
+    const filmideAla = document.getElementById("filmid");
+
+    // Tühjendame eelmise filmide valiku
+    filmideAla.innerHTML = "";
+
+    if (sobivadFilmid.length === 0) {
+        filmideAla.textContent = "Selles žanris filme ei leitud.";
+        return;
+    }
+
+    // Valime järgmised kolm filmi
+    for (let i = algus; i < algus + filmideArv; i++) {
+
+        const film = sobivadFilmid[i];
+
+        if (!film) {
+            continue;
+        }
+
+        // Loome filmikaardi
+        const kaart = document.createElement("div");
+        kaart.className = "movie";
+
+        // Filmiplakat
+        const plakat = document.createElement("img");
+        plakat.src = film["Plakati URL"];
+        plakat.alt = film["Filmi nimi"];
+
+        // Kui plakati laadimine ebaõnnestub
+        plakat.onerror = function() {
+            this.style.display = "none";
+        };
+
+        // Filmi nimi
+        const nimi = document.createElement("h3");
+        nimi.textContent = film["Filmi nimi"];
+
+        // Ilmumisaasta
+        const aasta = document.createElement("p");
+        aasta.textContent = film["Ilmumisaasta"];
+
+        // Režissöör
+        const režissöör = document.createElement("p");
+        režissöör.textContent = film["Režissöör"];
+
+        // IMDb hinnang
+        const hinnang = document.createElement("p");
+        hinnang.className = "rating";
+        hinnang.textContent = "IMDb: " + film["IMDb hinnang"];
+
+        // Riik
+        const riik = document.createElement("p");
+        riik.textContent = film["Riik"];
+
+        // Lisame kõik elemendid filmikaardile
+        kaart.appendChild(plakat);
+        kaart.appendChild(nimi);
+        kaart.appendChild(aasta);
+        kaart.appendChild(režissöör);
+        kaart.appendChild(hinnang);
+        kaart.appendChild(riik);
+
+        filmideAla.appendChild(kaart);
+    }
+}
+
+
+// Filmide uuendamine nupule vajutades
+function uuendaFilme() {
+    const sobivadFilmid = filtreeriFilmid();
+
+    // Liigume järgmise kolme filmi juurde
+    algus += filmideArv;
+
+    // Kui filmid saavad otsa, alustame algusest
+    if (algus >= sobivadFilmid.length) {
+        algus = 0;
+    }
+
+    kuvaFilmid();
+}
+
+
+// Žanri muutmisel alustame uuesti esimesest filmist
+document.getElementById("zanr").addEventListener("change", function() {
+    algus = 0;
+    kuvaFilmid();
+});
+
+
+// Laadime filmid lehe avamisel
+laeFilmid();
 
     </script>
 
